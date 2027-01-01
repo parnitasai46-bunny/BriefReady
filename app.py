@@ -121,9 +121,17 @@ if analyse_button:
                     model.strip(),
                 )
 
+                # Reset previous generated content when a new request is analysed
+                for key in list(st.session_state.keys()):
+                    if key == "brief_edit" or key.startswith("check_"):
+                        del st.session_state[key]
+
+                st.session_state.analysis_version = (
+                    st.session_state.get("analysis_version", 0) + 1
+                )
+
                 st.session_state.result = result
                 st.session_state.source = request_text.strip()
-
                 st.success("Project analysis completed.")
 
             except Exception as error:
@@ -234,7 +242,7 @@ if "result" in st.session_state:
         "Editable project brief",
         value=draft,
         height=350,
-        key="brief_edit",
+        key=f"brief_edit_{st.session_state.analysis_version}",
     )
 
     st.download_button(
@@ -261,9 +269,8 @@ if "result" in st.session_state:
 
             st.checkbox(
                 item,
-                key=f"check_{index}",
+                key=f"check_{st.session_state.analysis_version}_{index}",
             )
-
     with right:
 
         st.header("5. Client clarification questions")
